@@ -99,9 +99,67 @@ export class MemStorage implements IStorage {
     };
     this.users.set(defaultUser.id, defaultUser);
 
-    // Create counties with requirements
+    // Florida Counties with common requirements
+    const floridaCounties = [
+      "Alachua", "Baker", "Bay", "Bradford", "Brevard", "Broward", "Calhoun", "Charlotte", "Citrus", "Clay",
+      "Collier", "Columbia", "DeSoto", "Dixie", "Duval", "Escambia", "Flagler", "Franklin", "Gadsden", "Gilchrist",
+      "Glades", "Gulf", "Hamilton", "Hardee", "Hendry", "Hernando", "Highlands", "Hillsborough", "Holmes", "Indian River",
+      "Jackson", "Jefferson", "Lafayette", "Lake", "Lee", "Leon", "Levy", "Liberty", "Madison", "Manatee",
+      "Marion", "Martin", "Miami-Dade", "Monroe", "Nassau", "Okaloosa", "Okeechobee", "Orange", "Osceola", "Palm Beach",
+      "Pasco", "Pinellas", "Polk", "Putnam", "Santa Rosa", "Sarasota", "Seminole", "St. Johns", "St. Lucie", "Sumter",
+      "Suwannee", "Taylor", "Union", "Volusia", "Wakulla", "Walton", "Washington"
+    ];
+
+    // Standard Florida requirements based on county type
+    const getFloridaRequirements = (countyName: string) => {
+      // Coastal counties have additional requirements
+      const coastalCounties = ["Bay", "Brevard", "Broward", "Charlotte", "Citrus", "Collier", "Duval", "Escambia", "Flagler", "Franklin", "Gulf", "Hernando", "Hillsborough", "Indian River", "Lee", "Levy", "Manatee", "Martin", "Miami-Dade", "Monroe", "Nassau", "Okaloosa", "Palm Beach", "Pasco", "Pinellas", "Santa Rosa", "Sarasota", "St. Johns", "St. Lucie", "Taylor", "Volusia", "Wakulla", "Walton"];
+      
+      // Major metro counties have additional urban requirements
+      const metroCounties = ["Broward", "Hillsborough", "Miami-Dade", "Orange", "Palm Beach", "Pinellas", "Duval"];
+      
+      const baseRequirements = [
+        "Building Plans (Architectural)",
+        "Structural Engineering Report",
+        "Site Plan with Survey",
+        "Florida Building Code Compliance",
+        "Energy Code Compliance"
+      ];
+
+      if (coastalCounties.includes(countyName)) {
+        baseRequirements.push("Coastal Construction Control Line Permit", "FEMA Flood Zone Compliance");
+      }
+
+      if (metroCounties.includes(countyName)) {
+        baseRequirements.push("Traffic Impact Analysis", "Environmental Impact Assessment", "Stormwater Management Plan");
+      }
+
+      // Special requirements for specific counties
+      if (countyName === "Monroe") {
+        baseRequirements.push("Rate of Growth Ordinance (ROGO) Allocation", "Building Permit Allocation System (BPAS)");
+      }
+      
+      if (countyName === "Miami-Dade") {
+        baseRequirements.push("Notice of Commencement (NOC)", "Hurricane Impact Resistance");
+      }
+
+      return baseRequirements;
+    };
+
+    floridaCounties.forEach((countyName, index) => {
+      const county: County = {
+        id: `fl-county-${index + 1}`,
+        name: `${countyName} County`,
+        state: "FL",
+        requirements: getFloridaRequirements(countyName),
+        createdAt: new Date(),
+      };
+      this.counties.set(county.id, county);
+    });
+
+    // Keep the original California counties for comparison
     const losAngeles: County = {
-      id: "county-1",
+      id: "ca-county-1",
       name: "Los Angeles County",
       state: "CA",
       requirements: [
@@ -115,7 +173,7 @@ export class MemStorage implements IStorage {
     };
 
     const orange: County = {
-      id: "county-2",
+      id: "ca-county-2",
       name: "Orange County",
       state: "CA",
       requirements: [
@@ -128,7 +186,7 @@ export class MemStorage implements IStorage {
     };
 
     const sanDiego: County = {
-      id: "county-3",
+      id: "ca-county-3",
       name: "San Diego County",
       state: "CA",
       requirements: [
