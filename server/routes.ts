@@ -82,7 +82,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/permits", async (req, res) => {
     try {
-      const permitData = insertPermitPackageSchema.parse(req.body);
+      const rawData = insertPermitPackageSchema.parse(req.body);
+      
+      // Convert expectedStartDate from string to Date if provided
+      const permitData = {
+        ...rawData,
+        expectedStartDate: rawData.expectedStartDate ? new Date(rawData.expectedStartDate) : undefined,
+      };
+      
       const permit = await storage.createPermitPackage(permitData);
       res.status(201).json(permit);
     } catch (error) {

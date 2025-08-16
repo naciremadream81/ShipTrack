@@ -91,6 +91,8 @@ export const insertPermitPackageSchema = createInsertSchema(permitPackages).omit
   permitNumber: true,
   createdAt: true,
   updatedAt: true,
+}).extend({
+  expectedStartDate: z.string().optional(),
 });
 
 export const insertChecklistItemSchema = createInsertSchema(checklistItems).omit({

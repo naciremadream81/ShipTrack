@@ -74,7 +74,6 @@ export default function CreatePermitModal({ onClose, onPermitCreated }: CreatePe
       userId: "user-1", // In real app, get from auth context
       status: "draft" as const,
       progress: 0,
-      expectedStartDate: data.expectedStartDate ? new Date(data.expectedStartDate) : undefined,
     };
 
     createPermitMutation.mutate(permitData);
