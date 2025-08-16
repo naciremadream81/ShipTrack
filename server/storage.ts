@@ -241,6 +241,7 @@ export class MemStorage implements IStorage {
     const county: County = {
       ...insertCounty,
       id,
+      requirements: insertCounty.requirements || [],
       createdAt: new Date()
     };
     this.counties.set(id, county);
@@ -358,6 +359,13 @@ export class MemStorage implements IStorage {
       ...insertPermitPackage,
       id,
       permitNumber,
+      status: insertPermitPackage.status || 'draft',
+      projectDescription: insertPermitPackage.projectDescription || null,
+      applicantEmail: insertPermitPackage.applicantEmail || null,
+      applicantPhone: insertPermitPackage.applicantPhone || null,
+      estimatedValue: insertPermitPackage.estimatedValue || null,
+      dueDate: insertPermitPackage.dueDate || null,
+      progress: insertPermitPackage.progress || 0,
       createdAt: now,
       updatedAt: now
     };
@@ -444,6 +452,11 @@ export class MemStorage implements IStorage {
     const item: ChecklistItem = {
       ...insertItem,
       id,
+      description: insertItem.description || null,
+      required: insertItem.required ?? true,
+      completed: insertItem.completed ?? false,
+      completedAt: insertItem.completedAt || null,
+      order: insertItem.order ?? 0,
       createdAt: new Date()
     };
     this.checklistItems.set(id, item);
@@ -490,6 +503,7 @@ export class MemStorage implements IStorage {
     const document: Document = {
       ...insertDocument,
       id,
+      category: insertDocument.category || null,
       createdAt: new Date()
     };
     this.documents.set(id, document);
@@ -511,6 +525,8 @@ export class MemStorage implements IStorage {
     const history: StatusHistory = {
       ...insertHistory,
       id,
+      fromStatus: insertHistory.fromStatus || null,
+      comment: insertHistory.comment || null,
       createdAt: new Date()
     };
     this.statusHistory.set(id, history);
