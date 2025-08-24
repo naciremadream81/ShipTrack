@@ -1,6 +1,8 @@
+import 'dotenv/config';
 import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
+import path from "path";
 
 const app = express();
 app.use(express.json());
@@ -47,25 +49,26 @@ app.use((req, res, next) => {
     throw err;
   });
 
-  // importantly only setup vite in development and after
-  // setting up all the other routes so the catch-all route
-  // doesn't interfere with the other routes
+  // In development, Vite handles the client
+  // In production, serve the built client
   if (app.get("env") === "development") {
-    await setupVite(app, server);
+    // In development, we don't need to serve the client here
+    // as Vite dev server runs separately on port 3000
+    log("Development mode: Client served by Vite dev server on port 3000");
   } else {
     serveStatic(app);
   }
 
-  // ALWAYS serve the app on the port specified in the environment variable PORT
-  // Other ports are firewalled. Default to 5000 if not specified.
-  // this serves both the API and the client.
-  // It is the only port that is not firewalled.
+  // ALWAYS serve the API on the port specified in the environment variable PORT
+  // Default to 5000 if not specified.
   const port = parseInt(process.env.PORT || '5000', 10);
   server.listen({
     port,
     host: "0.0.0.0",
-    reusePort: true,
   }, () => {
-    log(`serving on port ${port}`);
+    log(`API server running on port ${port}`);
+    if (app.get("env") === "development") {
+      log(`Client dev server should be running on port 3000`);
+    }
   });
 })();

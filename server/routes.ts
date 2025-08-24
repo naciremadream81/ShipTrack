@@ -82,15 +82,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/permits", async (req, res) => {
     try {
-      const rawData = insertPermitPackageSchema.parse(req.body);
+      const permitData = insertPermitPackageSchema.parse(req.body);
       
-      // Convert expectedStartDate from string to Date if provided
-      const permitData = {
-        ...rawData,
-        expectedStartDate: rawData.expectedStartDate ? new Date(rawData.expectedStartDate) : undefined,
+      // Add userId to the permit data
+      const permitWithUserId = {
+        ...permitData,
+        userId: permitData.userId || "b42da322-2e74-405c-84c8-9ab5c6dd7aec", // Use provided userId or fallback to demo user
       };
       
-      const permit = await storage.createPermitPackage(permitData);
+      const permit = await storage.createPermitPackage(permitWithUserId);
       res.status(201).json(permit);
     } catch (error) {
       if (error instanceof z.ZodError) {

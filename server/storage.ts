@@ -14,6 +14,16 @@ import {
   type PermitPackageWithDetails
 } from "@shared/schema";
 import { randomUUID } from "crypto";
+import { db } from "./db";
+import { eq, and, gte, lte, like, inArray, or } from "drizzle-orm";
+import { 
+  users, 
+  counties, 
+  permitPackages, 
+  checklistItems, 
+  documents, 
+  statusHistory 
+} from "@shared/schema";
 
 export interface IStorage {
   // Users
@@ -66,186 +76,50 @@ export interface IStorage {
   }>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<string, User>;
-  private counties: Map<string, County>;
-  private permitPackages: Map<string, PermitPackage>;
-  private checklistItems: Map<string, ChecklistItem>;
-  private documents: Map<string, Document>;
-  private statusHistory: Map<string, StatusHistory>;
-
-  constructor() {
-    this.users = new Map();
-    this.counties = new Map();
-    this.permitPackages = new Map();
-    this.checklistItems = new Map();
-    this.documents = new Map();
-    this.statusHistory = new Map();
-
-    // Seed some initial data
-    this.seedData();
-  }
-
-  private seedData() {
-    // Create default user
-    const defaultUser: User = {
-      id: "user-1",
-      username: "demo",
-      password: "demo123",
-      email: "demo@example.com",
-      firstName: "John",
-      lastName: "Smith",
-      createdAt: new Date(),
-    };
-    this.users.set(defaultUser.id, defaultUser);
-
-    // Florida Counties with common requirements
-    const floridaCounties = [
-      "Alachua", "Baker", "Bay", "Bradford", "Brevard", "Broward", "Calhoun", "Charlotte", "Citrus", "Clay",
-      "Collier", "Columbia", "DeSoto", "Dixie", "Duval", "Escambia", "Flagler", "Franklin", "Gadsden", "Gilchrist",
-      "Glades", "Gulf", "Hamilton", "Hardee", "Hendry", "Hernando", "Highlands", "Hillsborough", "Holmes", "Indian River",
-      "Jackson", "Jefferson", "Lafayette", "Lake", "Lee", "Leon", "Levy", "Liberty", "Madison", "Manatee",
-      "Marion", "Martin", "Miami-Dade", "Monroe", "Nassau", "Okaloosa", "Okeechobee", "Orange", "Osceola", "Palm Beach",
-      "Pasco", "Pinellas", "Polk", "Putnam", "Santa Rosa", "Sarasota", "Seminole", "St. Johns", "St. Lucie", "Sumter",
-      "Suwannee", "Taylor", "Union", "Volusia", "Wakulla", "Walton", "Washington"
-    ];
-
-    // Standard Florida requirements based on county type
-    const getFloridaRequirements = (countyName: string) => {
-      // Coastal counties have additional requirements
-      const coastalCounties = ["Bay", "Brevard", "Broward", "Charlotte", "Citrus", "Collier", "Duval", "Escambia", "Flagler", "Franklin", "Gulf", "Hernando", "Hillsborough", "Indian River", "Lee", "Levy", "Manatee", "Martin", "Miami-Dade", "Monroe", "Nassau", "Okaloosa", "Palm Beach", "Pasco", "Pinellas", "Santa Rosa", "Sarasota", "St. Johns", "St. Lucie", "Taylor", "Volusia", "Wakulla", "Walton"];
-      
-      // Major metro counties have additional urban requirements
-      const metroCounties = ["Broward", "Hillsborough", "Miami-Dade", "Orange", "Palm Beach", "Pinellas", "Duval"];
-      
-      const baseRequirements = [
-        "Building Plans (Architectural)",
-        "Structural Engineering Report",
-        "Site Plan with Survey",
-        "Florida Building Code Compliance",
-        "Energy Code Compliance"
-      ];
-
-      if (coastalCounties.includes(countyName)) {
-        baseRequirements.push("Coastal Construction Control Line Permit", "FEMA Flood Zone Compliance");
-      }
-
-      if (metroCounties.includes(countyName)) {
-        baseRequirements.push("Traffic Impact Analysis", "Environmental Impact Assessment", "Stormwater Management Plan");
-      }
-
-      // Special requirements for specific counties
-      if (countyName === "Monroe") {
-        baseRequirements.push("Rate of Growth Ordinance (ROGO) Allocation", "Building Permit Allocation System (BPAS)");
-      }
-      
-      if (countyName === "Miami-Dade") {
-        baseRequirements.push("Notice of Commencement (NOC)", "Hurricane Impact Resistance");
-      }
-
-      return baseRequirements;
-    };
-
-    floridaCounties.forEach((countyName, index) => {
-      const county: County = {
-        id: `fl-county-${index + 1}`,
-        name: `${countyName} County`,
-        state: "FL",
-        requirements: getFloridaRequirements(countyName),
-        createdAt: new Date(),
-      };
-      this.counties.set(county.id, county);
-    });
-
-    // Keep the original California counties for comparison
-    const losAngeles: County = {
-      id: "ca-county-1",
-      name: "Los Angeles County",
-      state: "CA",
-      requirements: [
-        "Building Plans (Architectural)",
-        "Structural Engineering Report",
-        "Environmental Impact Assessment",
-        "Fire Department Approval",
-        "Utility Connection Plans"
-      ],
-      createdAt: new Date(),
-    };
-
-    const orange: County = {
-      id: "ca-county-2",
-      name: "Orange County",
-      state: "CA",
-      requirements: [
-        "Building Plans (Architectural)",
-        "Structural Engineering Report",
-        "Soils Report",
-        "Traffic Impact Study"
-      ],
-      createdAt: new Date(),
-    };
-
-    const sanDiego: County = {
-      id: "ca-county-3",
-      name: "San Diego County",
-      state: "CA",
-      requirements: [
-        "Building Plans (Architectural)",
-        "Structural Engineering Report",
-        "Environmental Impact Assessment",
-        "Coastal Commission Approval"
-      ],
-      createdAt: new Date(),
-    };
-
-    this.counties.set(losAngeles.id, losAngeles);
-    this.counties.set(orange.id, orange);
-    this.counties.set(sanDiego.id, sanDiego);
-  }
-
-  private generatePermitNumber(): string {
-    const year = new Date().getFullYear();
-    const random = Math.floor(Math.random() * 9999).toString().padStart(4, '0');
-    return `PMT-${year}-${random}`;
-  }
-
+// Database Storage Implementation
+export class DatabaseStorage implements IStorage {
   async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
+    const result = await db.select().from(users).where(eq(users.id, id)).limit(1);
+    return result[0];
   }
 
   async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(user => user.username === username);
+    const result = await db.select().from(users).where(eq(users.username, username)).limit(1);
+    return result[0];
   }
 
-  async createUser(insertUser: InsertUser): Promise<User> {
+  async createUser(user: InsertUser): Promise<User> {
     const id = randomUUID();
-    const user: User = { 
-      ...insertUser, 
+    const newUser: User = {
+      ...user,
       id,
       createdAt: new Date()
     };
-    this.users.set(id, user);
-    return user;
+    
+    await db.insert(users).values(newUser);
+    return newUser;
   }
 
   async getCounties(): Promise<County[]> {
-    return Array.from(this.counties.values());
+    return await db.select().from(counties).orderBy(counties.name);
   }
 
   async getCounty(id: string): Promise<County | undefined> {
-    return this.counties.get(id);
+    const result = await db.select().from(counties).where(eq(counties.id, id)).limit(1);
+    return result[0];
   }
 
-  async createCounty(insertCounty: InsertCounty): Promise<County> {
+  async createCounty(county: InsertCounty): Promise<County> {
     const id = randomUUID();
-    const county: County = {
-      ...insertCounty,
+    const newCounty: County = {
+      ...county,
       id,
-      requirements: insertCounty.requirements || [],
+      requirements: Array.isArray(county.requirements) ? county.requirements as string[] : [],
       createdAt: new Date()
     };
-    this.counties.set(id, county);
-    return county;
+    
+    await db.insert(counties).values(newCounty);
+    return newCounty;
   }
 
   async getPermitPackages(userId?: string, filters?: {
@@ -255,59 +129,71 @@ export class MemStorage implements IStorage {
     dateTo?: Date;
     search?: string;
   }): Promise<PermitPackageWithDetails[]> {
-    let permits = Array.from(this.permitPackages.values());
-
+    // Build the base query with all conditions
+    let conditions = [];
+    
     if (userId) {
-      permits = permits.filter(permit => permit.userId === userId);
+      conditions.push(eq(permitPackages.userId, userId));
     }
-
+    
     if (filters?.county) {
-      permits = permits.filter(permit => permit.countyId === filters.county);
+      conditions.push(eq(permitPackages.countyId, filters.county));
     }
-
+    
     if (filters?.status && filters.status.length > 0) {
-      permits = permits.filter(permit => filters.status!.includes(permit.status));
+      conditions.push(inArray(permitPackages.status, filters.status));
     }
-
+    
     if (filters?.dateFrom) {
-      permits = permits.filter(permit => permit.createdAt >= filters.dateFrom!);
+      conditions.push(gte(permitPackages.createdAt, filters.dateFrom));
     }
-
+    
     if (filters?.dateTo) {
-      permits = permits.filter(permit => permit.createdAt <= filters.dateTo!);
+      conditions.push(lte(permitPackages.createdAt, filters.dateTo));
     }
-
+    
     if (filters?.search) {
       const search = filters.search.toLowerCase();
-      permits = permits.filter(permit =>
-        permit.projectName.toLowerCase().includes(search) ||
-        permit.permitNumber.toLowerCase().includes(search) ||
-        permit.contractor.toLowerCase().includes(search)
+      conditions.push(
+        or(
+          like(permitPackages.projectName, `%${search}%`),
+          like(permitPackages.permitNumber, `%${search}%`),
+          like(permitPackages.contractor, `%${search}%`)
+        )
       );
     }
 
-    // Convert to detailed view
-    const detailedPermits: PermitPackageWithDetails[] = [];
-    for (const permit of permits) {
-      const county = this.counties.get(permit.countyId);
-      const user = this.users.get(permit.userId);
-      const checklistItems = Array.from(this.checklistItems.values())
-        .filter(item => item.permitId === permit.id);
-      const documents = Array.from(this.documents.values())
-        .filter(doc => doc.permitId === permit.id);
-      const statusHistory = Array.from(this.statusHistory.values())
-        .filter(history => history.permitId === permit.id);
+    const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
 
-      if (county && user) {
+    const results = await db
+      .select({
+        permit: permitPackages,
+        county: counties,
+        user: {
+          id: users.id,
+          firstName: users.firstName,
+          lastName: users.lastName,
+          email: users.email
+        }
+      })
+      .from(permitPackages)
+      .leftJoin(counties, eq(permitPackages.countyId, counties.id))
+      .leftJoin(users, eq(permitPackages.userId, users.id))
+      .where(whereClause)
+      .orderBy(permitPackages.createdAt);
+
+    // Get related data for each permit
+    const detailedPermits: PermitPackageWithDetails[] = [];
+    for (const result of results) {
+      if (result.county && result.user) {
+        const checklistItems = await this.getChecklistItems(result.permit.id);
+        const documents = await this.getDocuments(result.permit.id);
+        const statusHistory = await this.getStatusHistory(result.permit.id);
+
         detailedPermits.push({
-          ...permit,
-          county,
-          user: {
-            id: user.id,
-            firstName: user.firstName,
-            lastName: user.lastName,
-            email: user.email
-          },
+          ...result.permit,
+          county: result.county,
+          user: result.user,
           checklistItems,
           documents,
           statusHistory
@@ -315,35 +201,37 @@ export class MemStorage implements IStorage {
       }
     }
 
-    return detailedPermits.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+    return detailedPermits;
   }
 
   async getPermitPackage(id: string): Promise<PermitPackageWithDetails | undefined> {
-    const permit = this.permitPackages.get(id);
-    if (!permit) return undefined;
+    const result = await db
+      .select({
+        permit: permitPackages,
+        county: counties,
+        user: {
+          id: users.id,
+          firstName: users.firstName,
+          lastName: users.lastName,
+          email: users.email
+        }
+      })
+      .from(permitPackages)
+      .leftJoin(counties, eq(permitPackages.countyId, counties.id))
+      .leftJoin(users, eq(permitPackages.userId, users.id))
+      .where(eq(permitPackages.id, id))
+      .limit(1);
 
-    const county = this.counties.get(permit.countyId);
-    const user = this.users.get(permit.userId);
-    const checklistItems = Array.from(this.checklistItems.values())
-      .filter(item => item.permitId === permit.id)
-      .sort((a, b) => a.order - b.order);
-    const documents = Array.from(this.documents.values())
-      .filter(doc => doc.permitId === permit.id);
-    const statusHistory = Array.from(this.statusHistory.values())
-      .filter(history => history.permitId === permit.id)
-      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+    if (!result[0] || !result[0].county || !result[0].user) return undefined;
 
-    if (!county || !user) return undefined;
+    const checklistItems = await this.getChecklistItems(id);
+    const documents = await this.getDocuments(id);
+    const statusHistory = await this.getStatusHistory(id);
 
     return {
-      ...permit,
-      county,
-      user: {
-        id: user.id,
-        firstName: user.firstName,
-        lastName: user.lastName,
-        email: user.email
-      },
+      ...result[0].permit,
+      county: result[0].county,
+      user: result[0].user,
       checklistItems,
       documents,
       statusHistory
@@ -361,7 +249,7 @@ export class MemStorage implements IStorage {
       permitNumber,
       status: insertPermitPackage.status || 'draft',
       projectDescription: insertPermitPackage.projectDescription || null,
-      expectedStartDate: insertPermitPackage.expectedStartDate || null,
+      expectedStartDate: insertPermitPackage.expectedStartDate ? new Date(insertPermitPackage.expectedStartDate) : null,
       submittedAt: insertPermitPackage.submittedAt || null,
       approvedAt: insertPermitPackage.approvedAt || null,
       dueDate: insertPermitPackage.dueDate || null,
@@ -370,30 +258,36 @@ export class MemStorage implements IStorage {
       updatedAt: now
     };
     
-    this.permitPackages.set(id, permit);
+    await db.insert(permitPackages).values(permit);
 
-    // Create default checklist items based on county requirements
-    const county = this.counties.get(insertPermitPackage.countyId);
-    if (county?.requirements) {
-      for (let i = 0; i < county.requirements.length; i++) {
-        const requirement = county.requirements[i];
-        const checklistItem: ChecklistItem = {
-          id: randomUUID(),
-          permitId: id,
-          title: requirement,
-          description: `Required document: ${requirement}`,
-          required: true,
-          completed: false,
-          completedAt: null,
-          order: i,
-          createdAt: now
-        };
-        this.checklistItems.set(checklistItem.id, checklistItem);
-      }
+    // Create checklist items based on permit type (not county requirements)
+    // For now, create a basic checklist that can be customized later
+    const basicChecklistItems = [
+      "Project Plans and Specifications",
+      "Site Plan and Survey",
+      "Zoning Compliance Verification",
+      "Building Code Compliance",
+      "Contractor License Verification"
+    ];
+
+    for (let i = 0; i < basicChecklistItems.length; i++) {
+      const requirement = basicChecklistItems[i];
+      const checklistItem: ChecklistItem = {
+        id: randomUUID(),
+        permitId: id,
+        title: requirement,
+        description: `Required for permit: ${requirement}`,
+        required: true,
+        completed: false,
+        completedAt: null,
+        order: i,
+        createdAt: now
+      };
+      await db.insert(checklistItems).values(checklistItem);
     }
 
     // Create initial status history
-    const statusHistory: StatusHistory = {
+    const statusHistoryItem: StatusHistory = {
       id: randomUUID(),
       permitId: id,
       fromStatus: null,
@@ -402,13 +296,13 @@ export class MemStorage implements IStorage {
       changedBy: insertPermitPackage.userId,
       createdAt: now
     };
-    this.statusHistory.set(statusHistory.id, statusHistory);
+    await db.insert(statusHistory).values(statusHistoryItem);
 
     return permit;
   }
 
   async updatePermitPackage(id: string, updates: Partial<PermitPackage>): Promise<PermitPackage | undefined> {
-    const permit = this.permitPackages.get(id);
+    const permit = await this.getPermitPackage(id);
     if (!permit) return undefined;
 
     const oldStatus = permit.status;
@@ -418,33 +312,38 @@ export class MemStorage implements IStorage {
       updatedAt: new Date()
     };
     
-    this.permitPackages.set(id, updatedPermit);
+    await db.update(permitPackages)
+      .set(updatedPermit)
+      .where(eq(permitPackages.id, id));
 
     // If status changed, add to history
     if (updates.status && updates.status !== oldStatus) {
-      const statusHistory: StatusHistory = {
+      const statusHistoryItem: StatusHistory = {
         id: randomUUID(),
         permitId: id,
         fromStatus: oldStatus,
         toStatus: updates.status,
         comment: `Status changed from ${oldStatus} to ${updates.status}`,
-        changedBy: permit.userId, // In real app, this would be current user
+        changedBy: permit.userId,
         createdAt: new Date()
       };
-      this.statusHistory.set(statusHistory.id, statusHistory);
+      await db.insert(statusHistory).values(statusHistoryItem);
     }
 
     return updatedPermit;
   }
 
   async deletePermitPackage(id: string): Promise<boolean> {
-    return this.permitPackages.delete(id);
+    const result = await db.delete(permitPackages).where(eq(permitPackages.id, id));
+    return (result.rowCount || 0) > 0;
   }
 
   async getChecklistItems(permitId: string): Promise<ChecklistItem[]> {
-    return Array.from(this.checklistItems.values())
-      .filter(item => item.permitId === permitId)
-      .sort((a, b) => a.order - b.order);
+    return await db
+      .select()
+      .from(checklistItems)
+      .where(eq(checklistItems.permitId, permitId))
+      .orderBy(checklistItems.order);
   }
 
   async createChecklistItem(insertItem: InsertChecklistItem): Promise<ChecklistItem> {
@@ -459,43 +358,48 @@ export class MemStorage implements IStorage {
       order: insertItem.order ?? 0,
       createdAt: new Date()
     };
-    this.checklistItems.set(id, item);
+    
+    await db.insert(checklistItems).values(item);
     return item;
   }
 
   async updateChecklistItem(id: string, updates: Partial<ChecklistItem>): Promise<ChecklistItem | undefined> {
-    const item = this.checklistItems.get(id);
-    if (!item) return undefined;
+    const item = await db.select().from(checklistItems).where(eq(checklistItems.id, id)).limit(1);
+    if (!item[0]) return undefined;
 
     const updatedItem = {
-      ...item,
-      ...updates,
-      completedAt: updates.completed ? new Date() : item.completedAt
+      ...item[0],
+      ...updates
     };
     
-    this.checklistItems.set(id, updatedItem);
+    await db.update(checklistItems)
+      .set(updatedItem)
+      .where(eq(checklistItems.id, id));
 
     // Update permit progress
-    const allItems = await this.getChecklistItems(item.permitId);
+    const allItems = await this.getChecklistItems(item[0].permitId);
     const completedItems = allItems.filter(i => i.completed);
     const progress = Math.round((completedItems.length / allItems.length) * 100);
     
-    const permit = this.permitPackages.get(item.permitId);
+    const permit = await this.getPermitPackage(item[0].permitId);
     if (permit) {
-      await this.updatePermitPackage(item.permitId, { progress });
+      await this.updatePermitPackage(item[0].permitId, { progress });
     }
 
     return updatedItem;
   }
 
   async deleteChecklistItem(id: string): Promise<boolean> {
-    return this.checklistItems.delete(id);
+    const result = await db.delete(checklistItems).where(eq(checklistItems.id, id));
+    return (result.rowCount || 0) > 0;
   }
 
   async getDocuments(permitId: string): Promise<Document[]> {
-    return Array.from(this.documents.values())
-      .filter(doc => doc.permitId === permitId)
-      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+    return await db
+      .select()
+      .from(documents)
+      .where(eq(documents.permitId, permitId))
+      .orderBy(documents.createdAt);
   }
 
   async createDocument(insertDocument: InsertDocument): Promise<Document> {
@@ -506,18 +410,22 @@ export class MemStorage implements IStorage {
       category: insertDocument.category || null,
       createdAt: new Date()
     };
-    this.documents.set(id, document);
+    
+    await db.insert(documents).values(document);
     return document;
   }
 
   async deleteDocument(id: string): Promise<boolean> {
-    return this.documents.delete(id);
+    const result = await db.delete(documents).where(eq(documents.id, id));
+    return (result.rowCount || 0) > 0;
   }
 
   async getStatusHistory(permitId: string): Promise<StatusHistory[]> {
-    return Array.from(this.statusHistory.values())
-      .filter(history => history.permitId === permitId)
-      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+    return await db
+      .select()
+      .from(statusHistory)
+      .where(eq(statusHistory.permitId, permitId))
+      .orderBy(statusHistory.createdAt);
   }
 
   async createStatusHistory(insertHistory: InsertStatusHistory): Promise<StatusHistory> {
@@ -529,7 +437,8 @@ export class MemStorage implements IStorage {
       comment: insertHistory.comment || null,
       createdAt: new Date()
     };
-    this.statusHistory.set(id, history);
+    
+    await db.insert(statusHistory).values(history);
     return history;
   }
 
@@ -542,11 +451,16 @@ export class MemStorage implements IStorage {
     thisMonth: number;
     completed: number;
   }> {
-    let permits = Array.from(this.permitPackages.values());
+    let whereClause = undefined;
     
     if (userId) {
-      permits = permits.filter(permit => permit.userId === userId);
+      whereClause = eq(permitPackages.userId, userId);
     }
+
+    const permits = await db
+      .select()
+      .from(permitPackages)
+      .where(whereClause);
 
     const total = permits.length;
     const inProgress = permits.filter(p => p.status === 'under_review' || p.status === 'submitted').length;
@@ -571,6 +485,14 @@ export class MemStorage implements IStorage {
       completed
     };
   }
+
+  private generatePermitNumber(): string {
+    const prefix = 'PER';
+    const timestamp = Date.now().toString(36);
+    const random = Math.random().toString(36).substring(2, 8);
+    return `${prefix}-${timestamp}-${random}`.toUpperCase();
+  }
 }
 
-export const storage = new MemStorage();
+// Use database storage instead of memory storage
+export const storage = new DatabaseStorage();

@@ -91,6 +91,7 @@ export const insertPermitPackageSchema = createInsertSchema(permitPackages).omit
   permitNumber: true,
   createdAt: true,
   updatedAt: true,
+  userId: true, // Make userId optional since we'll add it in the route handler
 }).extend({
   expectedStartDate: z.string().optional(),
 });

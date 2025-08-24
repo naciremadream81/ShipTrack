@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PermitTracker Pro - Construction Permit Management</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'sans': ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#E3F2FD',
+                            500: '#1976D2',
+                            600: '#1565C0',
+                            700: '#0D47A1'
+                        },
+                        surface: '#FFFFFF',
+                        background: '#FAFAFA'
+                    }
+                }
+            }
+        };
+    </script>
+</head>
+<body class="bg-background font-sans">
+    <!-- @COMPONENT: AppHeader -->
+    <header class="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-50">
+        <div class="px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo and Brand -->
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 flex items-center">
+                        <i class="fas fa-clipboard-check text-primary-500 text-2xl mr-3"></i>
+                        <h1 class="text-xl font-semibold text-gray-900">PermitTracker Pro</h1>
+                    </div>
+                </div>
+
+                <!-- Search Bar -->
+                <div class="flex-1 max-w-lg mx-8">
+                    <div class="relative">
+                        <input type="text" 
+                               placeholder="Search permits, projects, or documents..." 
+                               class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+                               data-mock="true">
+                        <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                    </div>
+                </div>
+
+                <!-- User Actions -->
+                <div class="flex items-center space-x-4">
+                    <button class="bg-primary-500 text-white px-4 py-2 rounded-lg hover:bg-primary-600 transition-colors">
+                        <i class="fas fa-plus mr-2"></i>New Permit
+                    </button>
+                    <div class="relative">
+                        <button class="p-2 text-gray-500 hover:text-gray-700 relative">
+                            <i class="fas fa-bell text-xl"></i>
+                            <span class="absolute -top-1 -right-1 h-3 w-3 bg-red-500 rounded-full"></span>
+                        </button>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=32&h=32" 
+                             alt="User avatar" 
+                             class="w-8 h-8 rounded-full object-cover"
+                             data-mock-image="true">
+                        <span class="text-sm font-medium text-gray-700" data-bind="user.name" data-mock="true">John Smith</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+    <!-- @END_COMPONENT: AppHeader -->
+
+    <div class="flex h-screen pt-16">
+        <!-- @COMPONENT: Sidebar -->
+        <aside class="w-64 bg-white shadow-sm border-r border-gray-200 overflow-y-auto">
+            <nav class="mt-5 px-2">
+                <!-- Navigation Items -->
+                <div class="space-y-1">
+                    <a href="#" class="bg-primary-50 text-primary-700 group flex items-center px-2 py-2 text-sm font-medium rounded-md">
+                        <i class="fas fa-tachometer-alt mr-3 text-primary-500"></i>
+                        Dashboard
+                    </a>
+                    <a href="#" class="text-gray-600 hover:bg-gray-50 group flex items-center px-2 py-2 text-sm font-medium rounded-md">
+                        <i class="fas fa-clipboard-list mr-3 text-gray-400 group-hover:text-gray-500"></i>
+                        All Permits
+                    </a>
+                    <a href="#" class="text-gray-600 hover:bg-gray-50 group flex items-center px-2 py-2 text-sm font-medium rounded-md">
+                        <i class="fas fa-clock mr-3 text-gray-400 group-hover:text-gray-500"></i>
+                        In Progress
+                    </a>
+                    <a href="#" class="text-gray-600 hover:bg-gray-50 group flex items-center px-2 py-2 text-sm font-medium rounded-md">
+                        <i class="fas fa-check-circle mr-3 text-gray-400 group-hover:text-gray-500"></i>
+                        Completed
+                    </a>
+                    <a href="#" class="text-gray-600 hover:bg-gray-50 group flex items-center px-2 py-2 text-sm font-medium rounded-md">
+                        <i class="fas fa-exclamation-triangle mr-3 text-gray-400 group-hover:text-gray-500"></i>
+                        Issues
+                    </a>
+                </div>
+
+                <!-- Filters Section -->
+                <div class="mt-8">
+                    <h3 class="px-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Filters</h3>
+                    <div class="mt-2 space-y-1">
+                        <!-- County Filter -->
+                        <div class="px-3 py-2">
+                            <label class="text-sm font-medium text-gray-700">County</label>
+                            <select class="mt-1 w-full text-sm border border-gray-300 rounded-md px-2 py-1 focus:ring-1 focus:ring-primary-500 focus:border-primary-500" data-mock="true">
+                                <option>All Counties</option>
+                                <option>Los Angeles County</option>
+                                <option>Orange County</option>
+                                <option>San Diego County</option>
+                                <option>Riverside County</option>
+                            </select>
+                        </div>
+
+                        <!-- Status Filter -->
+                        <div class="px-3 py-2">
+                            <label class="text-sm font-medium text-gray-700">Status</label>
+                            <div class="mt-2 space-y-1">
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="rounded border-gray-300 text-primary-600 focus:ring-primary-500" data-mock="true">
+                                    <span class="ml-2 text-sm text-gray-600">Submitted</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="rounded border-gray-300 text-primary-600 focus:ring-primary-500" checked data-mock="true">
+                                    <span class="ml-2 text-sm text-gray-600">Under Review</span>
+                                </label>
+                                <label class="flex items-center">
+                                    <input type="checkbox" class="rounded border-gray-300 text-primary-600 focus:ring-primary-500" data-mock="true">
+                                    <span class="ml-2 text-sm text-gray-600">Approved</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Date Range -->
+                        <div class="px-3 py-2">
+                            <label class="text-sm font-medium text-gray-700">Date Range</label>
+                            <div class="mt-1 grid grid-cols-1 gap-2">
+                                <input type="date" class="w-full text-sm border border-gray-300 rounded-md px-2 py-1 focus:ring-1 focus:ring-primary-500" data-mock="true">
+                                <input type="date" class="w-full text-sm border border-gray-300 rounded-md px-2 py-1 focus:ring-1 focus:ring-primary-500" data-mock="true">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="mt-8 px-3">
+                    <h3 class="text-xs font-semibold text-gray-500 uppercase tracking-wider">Quick Stats</h3>
+                    <div class="mt-2 space-y-2">
+                        <div class="flex justify-between items-center text-sm">
+                            <span class="text-gray-600">Active Permits</span>
+                            <span class="font-medium text-gray-900" data-bind="stats.active" data-mock="true">23</span>
+                        </div>
+                        <div class="flex justify-between items-center text-sm">
+                            <span class="text-gray-600">This Month</span>
+                            <span class="font-medium text-gray-900" data-bind="stats.thisMonth" data-mock="true">8</span>
+                        </div>
+                        <div class="flex justify-between items-center text-sm">
+                            <span class="text-gray-600">Completed</span>
+                            <span class="font-medium text-green-600" data-bind="stats.completed" data-mock="true">156</span>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+        </aside>
+        <!-- @END_COMPONENT: Sidebar -->
+
+        <!-- @COMPONENT: MainContent -->
+        <main class="flex-1 overflow-y-auto">
+            <div class="py-6">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 md:px-8">
+                    <!-- Page Header -->
+                    <div class="md:flex md:items-center md:justify-between">
+                        <div class="flex-1 min-w-0">
+                            <h2 class="text-2xl font-bold leading-7 text-gray-900 sm:text-3xl sm:truncate">
+                                Permit Dashboard
+                            </h2>
+                            <p class="mt-1 text-sm text-gray-500">
+                                Manage and track your construction permits across all projects
+                            </p>
+                        </div>
+                        <div class="mt-4 flex md:mt-0 md:ml-4">
+                            <button type="button" class="inline-flex items-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50">
+                                <i class="fas fa-download mr-2"></i>
+                                Export
+                            </button>
+                            <button type="button" class="ml-3 inline-flex items-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-primary-600 hover:bg-primary-700">
+                                <i class="fas fa-plus mr-2"></i>
+                                New Permit Package
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Stats Cards -->
+                    <div class="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                        <!-- @MAP: statsCards.map(card => ( -->
+                        <div class="bg-white overflow-hidden shadow rounded-lg">
+                            <div class="p-5">
+                                <div class="flex items-center">
+                                    <div class="flex-shrink-0">
+                                        <i class="fas fa-clipboard-list text-2xl text-primary-500"></i>
+                                    </div>
+                                    <div class="ml-5 w-0 flex-1">
+                                        <dl>
+                                            <dt class="text-sm font-medium text-gray-500 truncate">Total Permits</dt>
+                                            <dd class="text-lg font-medium text-gray-900" data-bind="stats.total" data-mock="true">248</dd>
+                                        </dl>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white overflow-hidden shadow rounded-lg">
+                            <div class="p-5">
+                                <div class="flex items-center">
+                                    <div class="flex-shrink-0">
+                                        <i class="fas fa-clock text-2xl text-yellow-500"></i>
+                                    </div>
+                                    <div class="ml-5 w-0 flex-1">
+                                        <dl>
+                                            <dt class="text-sm font-medium text-gray-500 truncate">In Progress</dt>
+                                            <dd class="text-lg font-medium text-gray-900" data-bind="stats.inProgress" data-mock="true">23</dd>
+                                        </dl>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white overflow-hidden shadow rounded-lg">
+                            <div class="p-5">
+                                <div class="flex items-center">
+                                    <div class="flex-shrink-0">
+                                        <i class="fas fa-check-circle text-2xl text-green-500"></i>
+                                    </div>
+                                    <div class="ml-5 w-0 flex-1">
+                                        <dl>
+                                            <dt class="text-sm font-medium text-gray-500 truncate">Approved</dt>
+                                            <dd class="text-lg font-medium text-gray-900" data-bind="stats.approved" data-mock="true">195</dd>
+                                        </dl>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white overflow-hidden shadow rounded-lg">
+                            <div class="p-5">
+                                <div class="flex items-center">
+                                    <div class="flex-shrink-0">
+                                        <i class="fas fa-exclamation-triangle text-2xl text-red-500"></i>
+                                    </div>
+                                    <div class="ml-5 w-0 flex-1">
+                                        <dl>
+                                            <dt class="text-sm font-medium text-gray-500 truncate">Issues</dt>
+                                            <dd class="text-lg font-medium text-gray-900" data-bind="stats.issues" data-mock="true">3</dd>
+                                        </dl>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- @END_MAP )) -->
+                    </div>
+
+                    <!-- Recent Permits Table -->
+                    <div class="mt-8">
+                        <div class="bg-white shadow overflow-hidden sm:rounded-md">
+                            <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
+                                <h3 class="text-lg leading-6 font-medium text-gray-900">Recent Permit Packages</h3>
+                                <p class="mt-1 max-w-2xl text-sm text-gray-500">Latest submissions and updates</p>
+                            </div>
+                            
+                            <div class="overflow-x-auto">
+                                <table class="min-w-full divide-y divide-gray-200">
+                                    <thead class="bg-gray-50">
+                                        <tr>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Project</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">County</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Progress</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Due Date</th>
+                                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="bg-white divide-y divide-gray-200">
+                                        <!-- @MAP: permitPackages.map(permit => ( -->
+                                        <tr class="hover:bg-gray-50">
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <div class="flex items-center">
+                                                    <div class="flex-shrink-0 h-10 w-10">
+                                                        <div class="h-10 w-10 rounded-full bg-primary-100 flex items-center justify-center">
+                                                            <i class="fas fa-building text-primary-600"></i>
+                                                        </div>
+                                                    </div>
+                                                    <div class="ml-4">
+                                                        <div class="text-sm font-medium text-gray-900" data-bind="permit.projectName" data-mock="true">Sunset Plaza Renovation</div>
+                                                        <div class="text-sm text-gray-500" data-bind="permit.permitNumber" data-mock="true">#PMT-2024-0156</div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <div class="text-sm text-gray-900" data-bind="permit.county" data-mock="true">Los Angeles</div>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-yellow-100 text-yellow-800" data-bind="permit.status" data-mock="true">
+                                                    Under Review
+                                                </span>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <div class="flex items-center">
+                                                    <div class="flex-1 bg-gray-200 rounded-full h-2 mr-2">
+                                                        <div class="bg-primary-500 h-2 rounded-full" style="width: 75%" data-bind="permit.progress" data-mock="true"></div>
+                                                    </div>
+                                                    <span class="text-sm text-gray-700" data-mock="true">75%</span>
+                                                </div>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900" data-bind="permit.dueDate" data-mock="true">
+                                                Mar 15, 2024
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                                <div class="flex space-x-2">
+                                                    <button class="text-primary-600 hover:text-primary-900">View</button>
+                                                    <button class="text-gray-600 hover:text-gray-900">Edit</button>
+                                                </div>
+                                            </td>
+                                        </tr>
+
+                                        <tr class="hover:bg-gray-50">
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <div class="flex items-center">
+                                                    <div class="flex-shrink-0 h-10 w-10">
+                                                        <div class="h-10 w-10 rounded-full bg-green-100 flex items-center justify-center">
+                                                            <i class="fas fa-home text-green-600"></i>
+                                                        </div>
+                                                    </div>
+                                                    <div class="ml-4">
+                                                        <div class="text-sm font-medium text-gray-900" data-mock="true">Residential Addition</div>
+                                                        <div class="text-sm text-gray-500" data-mock="true">#PMT-2024-0142</div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <div class="text-sm text-gray-900" data-mock="true">Orange</div>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800" data-mock="true">
+                                                    Approved
+                                                </span>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <div class="flex items-center">
+                                                    <div class="flex-1 bg-gray-200 rounded-full h-2 mr-2">
+                                                        <div class="bg-green-500 h-2 rounded-full" style="width: 100%" data-mock="true"></div>
+                                                    </div>
+                                                    <span class="text-sm text-gray-700" data-mock="true">100%</span>
+                                                </div>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900" data-mock="true">
+                                                Feb 28, 2024
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                                <div class="flex space-x-2">
+                                                    <button class="text-primary-600 hover:text-primary-900">View</button>
+                                                    <button class="text-gray-600 hover:text-gray-900">Edit</button>
+                                                </div>
+                                            </td>
+                                        </tr>
+
+                                        <tr class="hover:bg-gray-50">
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <div class="flex items-center">
+                                                    <div class="flex-shrink-0 h-10 w-10">
+                                                        <div class="h-10 w-10 rounded-full bg-red-100 flex items-center justify-center">
+                                                            <i class="fas fa-industry text-red-600"></i>
+                                                        </div>
+                                                    </div>
+                                                    <div class="ml-4">
+                                                        <div class="text-sm font-medium text-gray-900" data-mock="true">Commercial Remodel</div>
+                                                        <div class="text-sm text-gray-500" data-mock="true">#PMT-2024-0138</div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <div class="text-sm text-gray-900" data-mock="true">San Diego</div>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-800" data-mock="true">
+                                                    Revision Required
+                                                </span>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <div class="flex items-center">
+                                                    <div class="flex-1 bg-gray-200 rounded-full h-2 mr-2">
+                                                        <div class="bg-red-500 h-2 rounded-full" style="width: 45%" data-mock="true"></div>
+                                                    </div>
+                                                    <span class="text-sm text-gray-700" data-mock="true">45%</span>
+                                                </div>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900" data-mock="true">
+                                                Mar 22, 2024
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                                <div class="flex space-x-2">
+                                                    <button class="text-primary-600 hover:text-primary-900">View</button>
+                                                    <button class="text-gray-600 hover:text-gray-900">Edit</button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        <!-- @END_MAP )) -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Permit Detail Modal/Panel (Hidden by default) -->
+                    <div id="permitDetailPanel" class="fixed inset-0 overflow-hidden z-50" style="display: none;" data-implementation="Toggle visibility based on selectedPermit state">
+                        <div class="absolute inset-0 overflow-hidden">
+                            <div class="absolute inset-0 bg-gray-500 bg-opacity-75 transition-opacity"></div>
+                            
+                            <section class="absolute inset-y-0 right-0 pl-10 max-w-full flex sm:pl-16">
+                                <div class="w-screen max-w-4xl">
+                                    <div class="h-full flex flex-col bg-white shadow-xl overflow-y-scroll">
+                                        <!-- Header -->
+                                        <div class="px-4 py-6 bg-primary-700 sm:px-6">
+                                            <div class="flex items-start justify-between space-x-3">
+                                                <div class="space-y-1">
+                                                    <h2 class="text-lg font-medium text-white" data-bind="selectedPermit.projectName" data-mock="true">
+                                                        Sunset Plaza Renovation
+                                                    </h2>
+                                                    <p class="text-sm text-primary-200" data-bind="selectedPermit.permitNumber" data-mock="true">
+                                                        Permit #PMT-2024-0156
+                                                    </p>
+                                                </div>
+                                                <div class="h-7 flex items-center">
+                                                    <button type="button" class="text-primary-200 hover:text-white" data-event="click:closePanel">
+                                                        <span class="sr-only">Close panel</span>
+                                                        <i class="fas fa-times text-xl"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <!-- Content -->
+                                        <div class="flex-1 px-4 py-6 sm:px-6">
+                                            <!-- @COMPONENT: PermitDetailsContent -->
+                                            <!-- Project Information -->
+                                            <div class="mb-8">
+                                                <h3 class="text-lg font-medium text-gray-900 mb-4">Project Information</h3>
+                                                <div class="bg-gray-50 rounded-lg p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+                                                    <div>
+                                                        <label class="block text-sm font-medium text-gray-700">Project Name</label>
+                                                        <p class="mt-1 text-sm text-gray-900" data-bind="selectedPermit.projectName" data-mock="true">Sunset Plaza Renovation</p>
+                                                    </div>
+                                                    <div>
+                                                        <label class="block text-sm font-medium text-gray-700">County</label>
+                                                        <p class="mt-1 text-sm text-gray-900" data-bind="selectedPermit.county" data-mock="true">Los Angeles County</p>
+                                                    </div>
+                                                    <div>
+                                                        <label class="block text-sm font-medium text-gray-700">Address</label>
+                                                        <p class="mt-1 text-sm text-gray-900" data-bind="selectedPermit.address" data-mock="true">1234 Sunset Blvd, Los Angeles, CA 90026</p>
+                                                    </div>
+                                                    <div>
+                                                        <label class="block text-sm font-medium text-gray-700">Contractor</label>
+                                                        <p class="mt-1 text-sm text-gray-900" data-bind="selectedPermit.contractor" data-mock="true">ABC Construction LLC</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <!-- Checklist Progress -->
+                                            <div class="mb-8">
+                                                <h3 class="text-lg font-medium text-gray-900 mb-4">County Requirements Checklist</h3>
+                                                <div class="space-y-3">
+                                                    <!-- @MAP: checklist.map(item => ( -->
+                                                    <div class="flex items-center p-3 bg-white border rounded-lg">
+                                                        <input type="checkbox" checked class="h-4 w-4 text-primary-600 focus:ring-primary-500 border-gray-300 rounded" data-mock="true">
+                                                        <div class="ml-3 flex-1">
+                                                            <p class="text-sm font-medium text-gray-900" data-bind="checklistItem.title" data-mock="true">Building Plans (Architectural)</p>
+                                                            <p class="text-sm text-gray-500" data-bind="checklistItem.description" data-mock="true">Detailed architectural drawings showing all structural modifications</p>
+                                                        </div>
+                                                        <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">Complete</span>
+                                                    </div>
+
+                                                    <div class="flex items-center p-3 bg-white border rounded-lg">
+                                                        <input type="checkbox" checked class="h-4 w-4 text-primary-600 focus:ring-primary-500 border-gray-300 rounded" data-mock="true">
+                                                        <div class="ml-3 flex-1">
+                                                            <p class="text-sm font-medium text-gray-900" data-mock="true">Structural Engineering Report</p>
+                                                            <p class="text-sm text-gray-500" data-mock="true">Stamped structural analysis from licensed engineer</p>
+                                                        </div>
+                                                        <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-green-100 text-green-800">Complete</span>
+                                                    </div>
+
+                                                    <div class="flex items-center p-3 bg-white border rounded-lg">
+                                                        <input type="checkbox" class="h-4 w-4 text-primary-600 focus:ring-primary-500 border-gray-300 rounded" data-mock="true">
+                                                        <div class="ml-3 flex-1">
+                                                            <p class="text-sm font-medium text-gray-900" data-mock="true">Environmental Impact Assessment</p>
+                                                            <p class="text-sm text-gray-500" data-mock="true">Required for projects over 5,000 sq ft</p>
+                                                        </div>
+                                                        <span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-yellow-100 text-yellow-800">Pending</span>
+                                                    </div>
+                                                    <!-- @END_MAP )) -->
+                                                </div>
+                                            </div>
+
+                                            <!-- File Upload Area -->
+                                            <div class="mb-8">
+                                                <h3 class="text-lg font-medium text-gray-900 mb-4">Documents</h3>
+                                                
+                                                <!-- Drag and Drop Zone -->
+                                                <div class="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-primary-400 transition-colors bg-gray-50">
+                                                    <i class="fas fa-cloud-upload-alt text-4xl text-gray-400 mb-4"></i>
+                                                    <p class="text-lg text-gray-600">Drag and drop files here</p>
+                                                    <p class="text-sm text-gray-500 mt-1">or click to browse</p>
+                                                    <input type="file" multiple class="hidden" id="fileUpload" data-implementation="Handle drag-and-drop file upload">
+                                                    <button class="mt-4 bg-primary-500 text-white px-4 py-2 rounded-lg hover:bg-primary-600 transition-colors">
+                                                        Choose Files
+                                                    </button>
+                                                </div>
+
+                                                <!-- Uploaded Files List -->
+                                                <div class="mt-6 space-y-3">
+                                                    <!-- @MAP: uploadedFiles.map(file => ( -->
+                                                    <div class="flex items-center p-3 bg-white border rounded-lg">
+                                                        <div class="flex-shrink-0">
+                                                            <i class="fas fa-file-pdf text-red-500 text-xl"></i>
+                                                        </div>
+                                                        <div class="ml-3 flex-1">
+                                                            <p class="text-sm font-medium text-gray-900" data-bind="file.name" data-mock="true">architectural-plans-v2.pdf</p>
+                                                            <p class="text-sm text-gray-500" data-bind="file.size" data-mock="true">2.4 MB • Uploaded 2 days ago</p>
+                                                        </div>
+                                                        <div class="flex items-center space-x-2">
+                                                            <button class="text-primary-600 hover:text-primary-800 text-sm">Preview</button>
+                                                            <button class="text-red-600 hover:text-red-800 text-sm">Remove</button>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="flex items-center p-3 bg-white border rounded-lg">
+                                                        <div class="flex-shrink-0">
+                                                            <i class="fas fa-file-alt text-blue-500 text-xl"></i>
+                                                        </div>
+                                                        <div class="ml-3 flex-1">
+                                                            <p class="text-sm font-medium text-gray-900" data-mock="true">structural-report.docx</p>
+                                                            <p class="text-sm text-gray-500" data-mock="true">856 KB • Uploaded 1 week ago</p>
+                                                        </div>
+                                                        <div class="flex items-center space-x-2">
+                                                            <button class="text-primary-600 hover:text-primary-800 text-sm">Preview</button>
+                                                            <button class="text-red-600 hover:text-red-800 text-sm">Remove</button>
+                                                        </div>
+                                                    </div>
+                                                    <!-- @END_MAP )) -->
+                                                </div>
+                                            </div>
+
+                                            <!-- Status Timeline -->
+                                            <div class="mb-8">
+                                                <h3 class="text-lg font-medium text-gray-900 mb-4">Status Timeline</h3>
+                                                <div class="flow-root">
+                                                    <ul class="-mb-8">
+                                                        <!-- @MAP: timeline.map(event => ( -->
+                                                        <li>
+                                                            <div class="relative pb-8">
+                                                                <div class="relative flex space-x-3">
+                                                                    <div>
+                                                                        <span class="h-8 w-8 rounded-full bg-green-500 flex items-center justify-center ring-8 ring-white">
+                                                                            <i class="fas fa-check text-white text-xs"></i>
+                                                                        </span>
+                                                                    </div>
+                                                                    <div class="min-w-0 flex-1 pt-1.5 flex justify-between space-x-4">
+                                                                        <div>
+                                                                            <p class="text-sm text-gray-500" data-bind="event.description" data-mock="true">
+                                                                                Permit application submitted <span class="font-medium text-gray-900">by John Smith</span>
+                                                                            </p>
+                                                                        </div>
+                                                                        <div class="text-right text-sm whitespace-nowrap text-gray-500" data-bind="event.timestamp" data-mock="true">
+                                                                            Feb 15, 2024
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </li>
+
+                                                        <li>
+                                                            <div class="relative pb-8">
+                                                                <div class="relative flex space-x-3">
+                                                                    <div>
+                                                                        <span class="h-8 w-8 rounded-full bg-yellow-500 flex items-center justify-center ring-8 ring-white">
+                                                                            <i class="fas fa-clock text-white text-xs"></i>
+                                                                        </span>
+                                                                    </div>
+                                                                    <div class="min-w-0 flex-1 pt-1.5 flex justify-between space-x-4">
+                                                                        <div>
+                                                                            <p class="text-sm text-gray-500" data-mock="true">
+                                                                                Under review <span class="font-medium text-gray-900">by Los Angeles County</span>
+                                                                            </p>
+                                                                        </div>
+                                                                        <div class="text-right text-sm whitespace-nowrap text-gray-500" data-mock="true">
+                                                                            Feb 20, 2024
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </li>
+                                                        <!-- @END_MAP )) -->
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                            <!-- @END_COMPONENT: PermitDetailsContent -->
+                                        </div>
+
+                                        <!-- Footer Actions -->
+                                        <div class="px-4 py-4 sm:px-6 bg-gray-50 flex justify-between">
+                                            <button type="button" class="bg-white px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50">
+                                                Save Draft
+                                            </button>
+                                            <div class="space-x-3">
+                                                <button type="button" class="bg-white px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50">
+                                                    Cancel
+                                                </button>
+                                                <button type="button" class="bg-primary-600 px-4 py-2 border border-transparent rounded-md text-sm font-medium text-white hover:bg-primary-700">
+                                                    Submit for Review
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </section>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        <!-- @END_COMPONENT: MainContent -->
+    </div>
+
+    <!-- @COMPONENT: CreatePermitModal (Hidden by default) -->
+    <div id="createPermitModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50" style="display: none;" data-implementation="Toggle visibility when creating new permit">
+        <div class="relative top-20 mx-auto p-5 border w-11/12 md:w-3/4 lg:w-1/2 shadow-lg rounded-md bg-white">
+            <div class="mt-3">
+                <!-- Modal Header -->
+                <div class="flex items-center justify-between pb-4 border-b">
+                    <h3 class="text-lg font-semibold text-gray-900">Create New Permit Package</h3>
+                    <button class="text-gray-400 hover:text-gray-600" data-event="click:closeModal">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+
+                <!-- Modal Body -->
+                <div class="py-6 space-y-6">
+                    <!-- Project Details -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Project Name</label>
+                            <input type="text" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500" placeholder="Enter project name" data-mock="true">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">County</label>
+                            <select class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500" data-mock="true">
+                                <option>Select County</option>
+                                <option>Los Angeles County</option>
+                                <option>Orange County</option>
+                                <option>San Diego County</option>
+                                <option>Riverside County</option>
+                            </select>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Project Address</label>
+                            <input type="text" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500" placeholder="Enter full address" data-mock="true">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Contractor</label>
+                            <input type="text" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500" placeholder="Contractor name" data-mock="true">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Expected Start Date</label>
+                            <input type="date" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500" data-mock="true">
+                        </div>
+                    </div>
+
+                    <!-- Project Description -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Project Description</label>
+                        <textarea rows="4" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500" placeholder="Describe the project scope and details..." data-mock="true"></textarea>
+                    </div>
+                </div>
+
+                <!-- Modal Footer -->
+                <div class="flex justify-end space-x-3 pt-4 border-t">
+                    <button type="button" class="px-4 py-2 bg-gray-300 text-gray-700 rounded-md hover:bg-gray-400 transition-colors" data-event="click:closeModal">
+                        Cancel
+                    </button>
+                    <button type="button" class="px-4 py-2 bg-primary-600 text-white rounded-md hover:bg-primary-700 transition-colors" data-event="click:createPermit" data-implementation="Should validate form and create new permit">
+                        Create Permit Package
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: CreatePermitModal -->
+
+    <script>
+        // TODO: Implement business logic, API calls, and state management
+        (() => {
+            // Modal controls
+            const createPermitModal = document.getElementById('createPermitModal');
+            const permitDetailPanel = document.getElementById('permitDetailPanel');
+            
+            // Simple modal toggle functions
+            window.showCreateModal = function() {
+                if (createPermitModal) createPermitModal.style.display = 'block';
+            };
+            
+            window.hideCreateModal = function() {
+                if (createPermitModal) createPermitModal.style.display = 'none';
+            };
+            
+            window.showPermitDetail = function() {
+                if (permitDetailPanel) permitDetailPanel.style.display = 'block';
+            };
+            
+            window.hidePermitDetail = function() {
+                if (permitDetailPanel) permitDetailPanel.style.display = 'none';
+            };
+
+            // Event listeners for buttons
+            document.addEventListener('click', function(e) {
+                if (e.target.textContent.includes('New Permit')) {
+                    showCreateModal();
+                }
+                if (e.target.textContent === 'View') {
+                    showPermitDetail();
+                }
+                if (e.target.classList.contains('fa-times')) {
+                    hideCreateModal();
+                    hidePermitDetail();
+                }
+                if (e.target.textContent === 'Cancel') {
+                    hideCreateModal();
+                    hidePermitDetail();
+                }
+            });
+
+            // File upload simulation
+            document.addEventListener('change', function(e) {
+                if (e.target.type === 'file') {
+                    const files = e.target.files;
+                    console.log(`${files.length} files selected for upload`);
+                    // TODO: Implement actual file upload functionality
+                }
+            });
+            
+            // Form validation placeholder
+            window.validatePermitForm = function(formData) {
+                // TODO: Implement comprehensive form validation
+                return true;
+            };
+            
+            // Search functionality placeholder
+            document.querySelector('input[placeholder*="Search"]')?.addEventListener('input', function(e) {
+                const query = e.target.value;
+                console.log(`Searching for: ${query}`);
+                // TODO: Implement search functionality
+            });
+        })();
+    </script>
+</body>
+</html>

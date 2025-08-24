@@ -50,32 +50,34 @@ export default function Sidebar({ filters, onFilterChange, stats, isLoading }: S
         {/* Navigation Items */}
         <div className="space-y-1">
           {navigationItems.map((item) => (
-            <Link key={item.path} href={item.path}>
-              <a className={`${
+            <Link 
+              key={item.path} 
+              href={item.path}
+              className={`${
                 location === item.path 
                   ? "bg-primary/10 text-primary border-r-2 border-primary" 
                   : "text-gray-600 hover:bg-gray-50"
-              } group flex items-center px-2 py-2 text-sm font-medium rounded-md`}>
-                <i className={`${item.icon} mr-3 ${
-                  location === item.path ? "text-primary" : "text-gray-400 group-hover:text-gray-500"
-                }`}></i>
-                {item.label}
-              </a>
+              } group flex items-center px-2 py-2 text-sm font-medium rounded-md`}
+            >
+              <i className={`${item.icon} mr-3 ${
+                location === item.path ? "text-primary" : "text-gray-400 group-hover:text-gray-500"
+              }`}></i>
+              {item.label}
             </Link>
           ))}
           
-          <a href="#" className="text-gray-600 hover:bg-gray-50 group flex items-center px-2 py-2 text-sm font-medium rounded-md">
+          <Link href="/permits?status=in-progress" className="text-gray-600 hover:bg-gray-50 group flex items-center px-2 py-2 text-sm font-medium rounded-md">
             <i className="fas fa-clock mr-3 text-gray-400 group-hover:text-gray-500"></i>
             In Progress
-          </a>
-          <a href="#" className="text-gray-600 hover:bg-gray-50 group flex items-center px-2 py-2 text-sm font-medium rounded-md">
+          </Link>
+          <Link href="/permits?status=completed" className="text-gray-600 hover:bg-gray-50 group flex items-center px-2 py-2 text-sm font-medium rounded-md">
             <i className="fas fa-check-circle mr-3 text-gray-400 group-hover:text-gray-500"></i>
             Completed
-          </a>
-          <a href="#" className="text-gray-600 hover:bg-gray-50 group flex items-center px-2 py-2 text-sm font-medium rounded-md">
+          </Link>
+          <Link href="/permits?status=issues" className="text-gray-600 hover:bg-gray-50 group flex items-center px-2 py-2 text-sm font-medium rounded-md">
             <i className="fas fa-exclamation-triangle mr-3 text-gray-400 group-hover:text-gray-500"></i>
             Issues
-          </a>
+          </Link>
         </div>
 
         {/* Filters Section */}
